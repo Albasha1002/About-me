@@ -1,0 +1,253 @@
+
+**Architecture:**
+```
+ServiceNow Alert â†’ Python API Listener â†’ Decision Engine â†’ Automated Actions
+                                              â†“
+                                    Runbook Execution
+                                              â†“
+                              [Restart] [Clear Cache] [Scale] [Rollback]
+```
+
+**Implementation Highlights:**
+
+```bash
+#!/bin/bash
+# automated_service_recovery.sh
+
+INCIDENT_TYPE=$1
+SERVICE_NAME=$2
+ENVIRONMENT=$3
+
+case $INCIDENT_TYPE in
+  "HIGH_CPU")
+    # Analyze and restart if needed
+    CPU_USAGE=$(top -bn1 | grep "$SERVICE_NAME" | awk '{print $9}')
+    if [ "$CPU_USAGE" -gt 80 ]; then
+      echo "Restarting $SERVICE_NAME due to high CPU"
+      systemctl restart $SERVICE_NAME
+      notify_team "AUTO_RESTART" "$SERVICE_NAME" "$ENVIRONMENT"
+    fi
+    ;;
+    
+  "MEMORY_LEAK")
+    # Clear cache and restart
+    echo "Clearing cache for $SERVICE_NAME"
+    redis-cli FLUSHALL
+    systemctl restart $SERVICE_NAME
+    notify_team "AUTO_RECOVERY" "$SERVICE_NAME" "$ENVIRONMENT"
+    ;;
+    
+  "DISK_FULL")
+    # Automated log cleanup
+    find /var/log/$SERVICE_NAME -type f -mtime +7 -delete
+    docker system prune -f
+    notify_team "DISK_CLEANUP" "$SERVICE_NAME" "$ENVIRONMENT"
+    ;;
+esac
+```
+
+**Results:**
+- Automated Resolution: **30% of incidents** resolved without human intervention
+- MTTR Reduction: **40%** for common issues
+- After-Hours Pages: **60% reduction**
+- Team Satisfaction: Significant improvement (fewer 2 AM pages!)
+
+---
+
+## ðŸ“– Technical Deep Dives
+
+### ðŸ—ï¸ Kubernetes Production Best Practices
+
+**Cluster Architecture:**
+```yaml
+# Production EKS Cluster Configuration
+apiVersion: v1
+kind: Cluster
+metadata:
+  name: flydubai-prod-eks
+spec:
+  nodeGroups:
+    - name: critical-services
+      instanceType: m5.2xlarge
+      desiredCapacity: 6
+      minSize: 4
+      maxSize: 10
+      labels:
+        workload: critical
+        priority: high
+      taints:
+        - key: critical
+          value: "true"
+          effect: NoSchedule
+    
+    - name: general-workload
+      instanceType: m5.xlarge
+      desiredCapacity: 10
+      minSize: 6
+      maxSize: 20
+      labels:
+        workload: general
+  
+  addons:
+    - name: vpc-cni
+    - name: kube-proxy
+    - name: coredns
+```
+
+**Key Learnings:**
+1. **Resource Limits Are Critical:** Always set requests and limits
+2. **Health Checks:** Implement liveness and readiness probes
+3. **Pod Disruption Budgets:** Ensure availability during updates
+4. **Network Policies:** Implement zero-trust networking
+5. **Secret Management:** Use external secret stores (AWS Secrets Manager)
+
+**Production Incident - Lessons Learned:**
+- Issue: Pod eviction during high load
+- Root Cause: No resource limits set
+- Impact: 15-minute service degradation
+- Fix: Implemented proper resource management
+- Prevention: Added resource quota validation in CI/CD
+
+---
+
+### ðŸ” Dynatrace Deep Dive: Advanced APM
+
+**Intelligent Monitoring Setup:**
+
+```yaml
+# Dynatrace OneAgent Configuration
+apiVersion: v1
+kind: DaemonSet
+metadata:
+  name: dynatrace-oneagent
+  namespace: dynatrace
+spec:
+  selector:
+    matchLabels:
+      app: dynatrace-oneagent
+  template:
+    spec:
+      containers:
+      - name: dynatrace-oneagent
+        image: dynatrace/oneagent:latest
+        env:
+        - name: ONEAGENT_INSTALLER_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: dynatrace-secret
+              key: token
+        - name: ONEAGENT_ENABLE_VOLUME_STORAGE
+          value: "true"
+        volumeMounts:
+        - name: host-root
+          mountPath: /mnt/root
+```
+
+**Custom Metrics & Dashboards:**
+- Business Transactions: Revenue per minute, bookings per hour
+- SLA Tracking: P95 response time, error rate, availability
+- User Experience: Apdex score, synthetic monitoring results
+- Infrastructure: Pod CPU/memory, node health, cluster capacity
+
+**Dynatrace Davis AI Insights:**
+- Automatic root cause analysis
+- Predictive failure detection
+- Intelligent alerting (noise reduction)
+- Business impact analysis
+
+---
+
+## ðŸŽ“ Continuous Learning
+
+### Currently Learning:
+- â˜¸ï¸ **Certified Kubernetes Administrator (CKA)** - In Progress
+- ðŸ” **AWS Certified Security - Specialty** - Planned Q2 2026
+- ðŸ¤– **MLOps & AI/ML Operations** - Self-study via Coursera
+- ðŸ—ï¸ **Terraform Associate Certification** - Planned Q3 2026
+
+### Recent Courses Completed:
+- âœ… System Design & Data Structures (Learnbay, 2024)
+- âœ… ITIL v4 Foundation (In Progress)
+- âœ… Java Programming (HackerRank Certified)
+- âœ… AWS Solutions Architect (Self-paced learning)
+
+---
+
+## ðŸ“« Let's Connect!
+
+I'm always interested in discussing:
+- ðŸš€ **Site Reliability Engineering** best practices
+- â˜ï¸ **Cloud-native architectures** and microservices
+- ðŸ¤– **AIOps** and intelligent automation
+- ðŸ“Š **Observability** strategies and implementations
+- ðŸ”§ **DevOps** culture and tooling
+
+**Open to Opportunities:**
+- Senior SRE / DevOps Engineer roles
+- Cloud Infrastructure Architect positions
+- IT Operations Manager / Lead Engineer
+- Remote or on-site in: UAE, GCC, Middle East, Europe, North America
+
+### ðŸ“§ Contact Information:
+- **Email:** basha.kkl1999@gmail.com
+- **LinkedIn:** [linkedin.com/in/al-shagoule](https://linkedin.com/in/al-shagoule)
+- **Location:** Dubai, UAE ðŸ‡¦ðŸ‡ª
+- **Phone:** +971-503-653256
+
+---
+
+## ðŸ“Š GitHub Stats
+
+![GitHub Stats](https://github-readme-stats.vercel.app/api?username=Albasha1002&show_icons=true&theme=radical)
+
+![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=Albasha1002&layout=compact&theme=radical)
+
+---
+
+## ðŸŒŸ Featured Repositories
+
+### ðŸ”§ [infrastructure-automation](https://github.com/Albasha1002/infrastructure-automation)
+Production-ready Bash/Python scripts for infrastructure management and automation
+
+**Key Scripts:**
+- Automated health monitoring
+- Log analysis and cleanup
+- Service recovery playbooks
+- AWS resource optimization
+
+---
+
+### â˜¸ï¸ [kubernetes-production-configs](https://github.com/Albasha1002/kubernetes-production-configs)
+Battle-tested Kubernetes manifests and Helm charts for production deployments
+
+**Features:**
+- High availability configurations
+- Security best practices
+- Resource management templates
+- Monitoring integration
+
+---
+
+### ðŸ“Š [monitoring-dashboards](https://github.com/Albasha1002/monitoring-dashboards)
+Grafana dashboards and Prometheus rules for comprehensive infrastructure monitoring
+
+**Includes:**
+- Infrastructure metrics
+- Application performance
+- Business KPI tracking
+- Custom alerting rules
+
+---
+
+### ðŸ [python-ops-tools](https://github.com/Albasha1002/python-ops-tools)
+Python utilities for operations automation and incident management
+
+**Tools:**
+- ServiceNow API integration
+- AWS cost analysis
+- Database maintenance scripts
+- Automated reporting
+
+---
+
+*Last Updated: March 2026*
